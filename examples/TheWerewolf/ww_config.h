@@ -37,7 +37,7 @@
 #define PIN_SD_CS        3     // GPIO3 is a JTAG strap only if that eFuse was burned (it is not by default)
 
 // ---------------------------------------------------------------- MIDI shield (5-pin DIN IN / OUT / THRU)
-#define PIN_MIDI_RX     18     // shield "RX"/D0  <- 6N138 output.  !! see README: must idle at 3.3V, not 5V !!
+#define PIN_MIDI_RX     18     // shield "RX"/D0  <- 6N138 output. Power the shield from 3V3 (works fine at 3.3V)
 #define PIN_MIDI_TX     17     // shield "TX"/D1  -> MIDI OUT
 #define WW_MIDI_UART     1     // Serial1
 

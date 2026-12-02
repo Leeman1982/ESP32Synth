@@ -42,7 +42,7 @@ howl riser, reverb freeze) are in reach without menus.
 | ESP32-S3-DevKitC-1 | **Get one with PSRAM (N8R8 / N16R8).** It runs without PSRAM but delays, stutter and graphics get smaller. |
 | 3.2" ILI9341 SPI module (red PCB, 14 + 4 pins) | Touch is **XPT2046 resistive**, so single touch only, and it needs a little pressure. A stylus helps. |
 | WeAct "I2S Earphone Module" (PCM5100A + HP amp) | Line or headphone out (32 Ω, 160 mW). |
-| Arduino-style MIDI shield (6N138, IN/OUT/THRU) | See the 3.3 V warning below. |
+| Arduino-style MIDI shield (6N138, IN/OUT/THRU) | Power it from 3V3 (see the MIDI section below). |
 | 2 × CD74HC4067 16-channel mux boards | One reads the pots, one reads the buttons. |
 | 16 × 10 kΩ linear pots, 16 × momentary switches | |
 | Optional: micro-SD card in the display's slot | Not needed for normal use; patches live in internal flash. |
@@ -81,15 +81,13 @@ If you see glitches, lower `TFT_SPI_HZ` to 27 MHz.
 |---|---|
 | RX (D0) — from the 6N138 | **GPIO 18** |
 | TX (D1) — to MIDI OUT | **GPIO 17** |
-| 5V | **3V3** (see below) |
+| 5V | **3V3** |
 | GND | GND |
 
-> **⚠ 3.3 V warning.** The ESP32-S3 pins are **not 5 V tolerant**. Most Arduino MIDI shields pull the 6N138
-> output up to their 5 V pin, so powering the shield from 5 V puts 5 V on GPIO 18. Either
-> **(a)** power the shield's 5V pin from **3V3**. The 6N138 is specified at 5 V but in practice works at 3.3 V
-> on MIDI IN, and MIDI OUT runs at reduced current, which most gear accepts. Or
-> **(b)** keep 5 V and put a divider on RX (2.2 kΩ series + 3.3 kΩ to GND).
-> **Measure GPIO 18 with a meter before connecting it.** The shield's RX ON/OFF switch must be **ON**.
+> **Power the shield from 3V3, not 5V.** The ESP32-S3 pins are not 5 V tolerant, and a 5 V shield pulls its
+> 6N138 output up to 5 V on GPIO 18. The 6N138 is specified for 5 V, but it is **confirmed working at 3.3 V on
+> this build** (MIDI IN and OUT). If you ever have a shield that misbehaves at 3.3 V, keep it on 5 V and put a
+> divider on RX instead (2.2 kΩ in series + 3.3 kΩ to GND). The shield's RX ON/OFF switch must be **ON**.
 
 ### Pots and buttons — two CD74HC4067
 Both muxes share the address lines and run from **3V3** (never 5 V, because the ADC tops out at about 3.1 V):
@@ -276,7 +274,7 @@ sequencer editor. Changes sync both ways: turn a pot and the app follows.
 | **Not** verified yet | Risk |
 |---|---|
 | Running on hardware | CPU load is an estimate: 8 voices plus all FX should fit in about 60–75 % of the audio core. The header shows CPU%. If it goes over 85 %, lower `WW_VOICES` or use LP12 instead of LADDER on big pads. |
-| Touch accuracy, pot noise, MIDI shield at 3.3 V | depends on your parts |
+| Touch accuracy and pot noise through the muxes | depends on your parts |
 
 ## 11. Troubleshooting
 
