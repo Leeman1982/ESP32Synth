@@ -10,10 +10,10 @@
 #define PIN_I2S_BCK      5     // module "BCK"
 #define PIN_I2S_WS       6     // module "WS"  (LRCK)
 #define PIN_I2S_DOUT     7     // module "DIN"
-#define PIN_I2S_MCLK    -1     // module "MC": tie to GND (PCM5100A then derives clocks from BCK).
-                               // If your board needs MCLK, wire it and put a GPIO here (e.g. 15 is taken -> use 48)
-#define PIN_DAC_MUTE     4     // module "SD" (soft-mute / enable). Held LOW at boot = no power-on pop.
-                               // Set to -1 if you tied SD to 3V3.
+#define PIN_I2S_MCLK    -1     // module "MC": leave floating (PCM5100A derives its clocks from BCK).
+                               // Only if your module needs MCLK: wire it and put a free GPIO here (e.g. 48)
+#define PIN_DAC_MUTE    -1     // module "SD": leave floating (works on the WeAct board).
+                               // Optional: wire SD to GPIO 4 and set 4 here -> held low at boot (no power-on pop)
 
 // ---------------------------------------------------------------- display: 3.2" ILI9341 + XPT2046 (shared SPI2)
 #define PIN_TFT_SCK     12     // SCK  + T_CLK

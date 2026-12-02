@@ -59,8 +59,8 @@ All pins are in `ww_config.h`, so change them there if your wiring differs.
 | BCK | **GPIO 5** | |
 | WS | **GPIO 6** | |
 | DIN | **GPIO 7** | |
-| MC | **GND** | no master clock: the PCM5100A then derives its clocks from BCK |
-| SD | **GPIO 4** | held low at boot, so there's no power-on pop. I assumed this is the soft-mute/enable pin. Check WeAct's schematic; if in doubt tie it to 3V3 and set `PIN_DAC_MUTE -1`. |
+| MC | leave floating | confirmed working on the WeAct board: the PCM5100A derives its clocks from BCK |
+| SD | leave floating | confirmed working. Optional: wire it to GPIO 4 and set `PIN_DAC_MUTE 4` so it's held low at boot (no power-on pop) |
 
 ### Display — 3.2" ILI9341 + XPT2046 (one shared SPI bus)
 | Module | ESP32-S3 | | Module | ESP32-S3 |
@@ -266,20 +266,21 @@ sequencer editor. Changes sync both ways: turn a pot and the app follows.
 | Verified | How |
 |---|---|
 | DSP and engine (voices, filters, envelopes, arp, sequencer, stealing, sustain, stutter, howl, freeze, all 23 presets) | compiled natively and rendered to WAV: no NaN, no clipping, no stuck voices, filter levels balanced (`extras/werewolf_hosttest`) |
-| Every firmware file compiles cleanly (`-Wall -Wextra`) | host compile against the **real** `ESP32Synth.h`, plus stubs |
-| LovyanGFX, BLE, LittleFS, USB-MIDI, Serial and `build_opt.h` usage | checked line by line against the LovyanGFX and arduino-esp32 **3.3.x** sources |
+| **Real ESP32-S3 build** | arduino-cli + **arduino-esp32 3.3.13** + **LovyanGFX 1.3.1**, ESP32S3 Dev Module / OPI PSRAM / Huge APP: **0 warnings** in the Werewolf code with `--warnings all`. Flash 982 KB (31 %), static RAM 101 KB (30 %). Also builds with USB-MIDI (TinyUSB) + RGB LED enabled |
+| `build_opt.h` really applies | the verbose build log shows `@build_opt.h` on ESP32Synth's own compile line |
+| Audio-task stack | `-fstack-usage`: deepest engine path ≈ 1 KB of the library's 4 KB audio-task stack |
+| Bluetooth on core 3.3.x | it uses **NimBLE** on the S3; checked that NimBLE calls the connect / disconnect / write callbacks the firmware uses |
 | UI layout | the real UI code rendered on the host with LovyanGFX's own fonts (screenshots above) |
 | Web app | runs in headless Chromium at phone size with no console errors |
 
 | **Not** verified yet | Risk |
 |---|---|
-| A build with the real ESP32 toolchain | Low to medium. Expect at most a few small compile fixes on first build. |
 | Running on hardware | CPU load is an estimate: 8 voices plus all FX should fit in about 60–75 % of the audio core. The header shows CPU%. If it goes over 85 %, lower `WW_VOICES` or use LP12 instead of LADDER on big pads. |
 | Touch accuracy, pot noise, MIDI shield at 3.3 V | depends on your parts |
 
 ## 11. Troubleshooting
 
-* **No sound**: check BCK/WS/DIN, MC to GND, and SD high (or `PIN_DAC_MUTE -1`). Serial prints `I2S FAILED` if the driver didn't start.
+* **No sound**: check BCK/WS/DIN and VCC/GND (MC and SD can float). Serial prints `I2S FAILED` if the driver didn't start.
 * **Laggy notes**: the boot log shows `LATENCY … LAGGY` because `build_opt.h` is missing.
 * **Clicks or dropouts**: CPU% too high. Reduce voices, unison, or the MS-20/LADDER filters on huge chords.
 * **Touch is offset**: SYSTEM › CALIBRATE.

@@ -80,12 +80,12 @@ static void txt(G& g, const char* s, int x, int y, uint32_t col, const F* f, uin
 #define F0 (&fonts::Font0)
 #define F2 (&fonts::Font2)
 #define F4 (&fonts::Font4)
-#define TL ((uint8_t)textdatum_t::top_left)
-#define TC ((uint8_t)textdatum_t::top_center)
-#define TR ((uint8_t)textdatum_t::top_right)
-#define ML ((uint8_t)textdatum_t::middle_left)
-#define MC ((uint8_t)textdatum_t::middle_center)
-#define MR ((uint8_t)textdatum_t::middle_right)
+#define D_TL ((uint8_t)textdatum_t::top_left)
+#define D_TC ((uint8_t)textdatum_t::top_center)
+#define D_TR ((uint8_t)textdatum_t::top_right)
+#define D_ML ((uint8_t)textdatum_t::middle_left)
+#define D_MC ((uint8_t)textdatum_t::middle_center)
+#define D_MR ((uint8_t)textdatum_t::middle_right)
 
 // neon rectangle: bright line + dim halo outside
 template <typename G>
@@ -97,7 +97,7 @@ static void neonRect(G& g, int x, int y, int w, int h, uint32_t c, bool glow) {
 template <typename F>
 static void stripedText(LGFX_Sprite& s, const char* str, int x, int y, const F* f, uint32_t top, uint32_t bot) {
     s.setFont(f);
-    s.setTextDatum(TL);
+    s.setTextDatum(D_TL);
     int h = s.fontHeight();
     for (int r = 0; r < h; r++) {
         float t = (float)r / (float)(h > 1 ? h - 1 : 1);
@@ -244,18 +244,18 @@ static void drawHeader() {
     uint8_t p = ww::curPart;
     uint32_t pc = partCol(p);
     hdr.fillRect(0, 1, 18, 16, pc);
-    txt(hdr, p ? "B" : "A", 9, 9, C_BG, F2, MC);
+    txt(hdr, p ? "B" : "A", 9, 9, C_BG, F2, D_MC);
     char nm[20];
     snprintf(nm, sizeof(nm), "%s", ww::part[p].name);
-    txt(hdr, nm, 22, 1, C_TXT, F2, TL);
+    txt(hdr, nm, 22, 1, C_TXT, F2, D_TL);
     int nx = 22 + hdr.textWidth(nm);
-    if (ww::part[p].edited) txt(hdr, "*", nx + 2, 1, C_AMBER, F2, TL);
+    if (ww::part[p].edited) txt(hdr, "*", nx + 2, 1, C_AMBER, F2, D_TL);
     uint32_t now = millis();
     if (now < toastUntil) {
         int x0 = 150;
         hdr.drawFastVLine(x0 - 4, 2, 14, dimc(toastCol, 50));
-        txt(hdr, "> ", x0, 5, toastCol, F0, TL);
-        txt(hdr, toastTxt, x0 + 10, 5, toastCol, F0, TL);
+        txt(hdr, "> ", x0, 5, toastCol, F0, D_TL);
+        txt(hdr, toastTxt, x0 + 10, 5, toastCol, F0, D_TL);
         if (toastBar >= 0) {
             hdr.drawRect(262, 5, 56, 8, dimc(toastCol, 60));
             hdr.fillRect(264, 7, toastBar * 52 / 1000, 4, toastCol);
@@ -265,18 +265,18 @@ static void drawHeader() {
         int x = 318;
         char b[16];
         snprintf(b, sizeof(b), "%d%%", (int)ww::cpuLoad());
-        txt(hdr, b, x, 5, ww::cpuLoad() > 85 ? C_RED : C_DIM, F0, TR); x -= 30;
+        txt(hdr, b, x, 5, ww::cpuLoad() > 85 ? C_RED : C_DIM, F0, D_TR); x -= 30;
         bool midiOn = (now - midiActivityMs) < 120;
         hdr.fillRect(x - 6, 6, 6, 6, midiOn ? C_GREEN : C_GRID); x -= 12;
-        txt(hdr, "BT", x, 5, bleConnected ? C_CYAN : C_GRID, F0, TR); x -= 18;
+        txt(hdr, "BT", x, 5, bleConnected ? C_CYAN : C_GRID, F0, D_TR); x -= 18;
         snprintf(b, sizeof(b), "%d", (int)(t.bpm + 0.5f));
-        txt(hdr, b, x, 1, C_TXT, F2, TR); x -= hdr.textWidth(b) + 4;
+        txt(hdr, b, x, 1, C_TXT, F2, D_TR); x -= hdr.textWidth(b) + 4;
         if (t.playing) hdr.fillTriangle(x - 8, 4, x - 8, 13, x, 8, C_GREEN);
         else           hdr.fillRect(x - 8, 5, 8, 8, C_DIM);
         x -= 14;
-        if (t.recording) { txt(hdr, "REC", x, 5, C_RED, F0, TR); x -= 22; }
-        if (io::held(io::BTN_SHIFT)) { txt(hdr, "SHIFT", x, 5, C_AMBER, F0, TR); x -= 34; }
-        if (egFilter) { txt(hdr, "EG:F", x, 5, C_MAGEN, F0, TR); }
+        if (t.recording) { txt(hdr, "REC", x, 5, C_RED, F0, D_TR); x -= 22; }
+        if (io::held(io::BTN_SHIFT)) { txt(hdr, "SHIFT", x, 5, C_AMBER, F0, D_TR); x -= 34; }
+        if (egFilter) { txt(hdr, "EG:F", x, 5, C_MAGEN, F0, D_TR); }
     }
     hdr.drawFastHLine(0, 17, 320, dimc(accent(), 45));
     hdr.pushSprite(0, 0);
@@ -289,7 +289,7 @@ static void drawTabs() {
         uint32_t c = TABS[i].col;
         lcd.fillRect(x, 214, 40, 26, on ? c : C_BG);
         if (!on) { lcd.drawFastHLine(x + 2, 214, 36, dimc(c, 70)); lcd.drawFastVLine(x + 39, 218, 18, C_GRID); }
-        txt(lcd, TABS[i].name, x + 20, 228, on ? C_BG : dimc(c, 85), F2, MC);
+        txt(lcd, TABS[i].name, x + 20, 228, on ? C_BG : dimc(c, 85), F2, D_MC);
     }
 }
 
@@ -299,7 +299,7 @@ static void drawStrip() {
     char t[24];
     const char* title = special == SP_PATCH ? "PATCHES" : special == SP_NAME ? "NAME" : special == SP_PICK ? "ASSIGN" : subDef().name;
     snprintf(t, sizeof(t), "> %s", title);
-    txt(lcd, t, 3, 21, a, F0, TL);
+    txt(lcd, t, 3, 21, a, F0, D_TL);
     if (special != SP_NONE) return;
     const TabDef& tb = TABS[curTab];
     if (tb.n > 1) {
@@ -309,7 +309,7 @@ static void drawStrip() {
             x -= w;
             bool on = i == curSub[curTab];
             if (on) lcd.fillRect(x, 19, w - 2, 12, a); else lcd.drawRect(x, 19, w - 2, 12, dimc(a, 45));
-            txt(lcd, tb.subs[i].name, x + (w - 2) / 2, 25, on ? C_BG : dimc(a, 80), F0, MC);
+            txt(lcd, tb.subs[i].name, x + (w - 2) / 2, 25, on ? C_BG : dimc(a, 80), F0, D_MC);
             x -= 2;
         }
     }
@@ -322,13 +322,13 @@ static void drawCellSprite(const char* label, const char* value, float norm, boo
     uint32_t edge = focus ? a : dimc(a, 32);
     cel.drawRect(0, 0, 78, 44, edge);
     if (sel) cel.drawRect(1, 1, 76, 42, dimc(a, 70));
-    txt(cel, label, 4, 4, focus ? a : dimc(a, 75), F0, TL);
+    txt(cel, label, 4, 4, focus ? a : dimc(a, 75), F0, D_TL);
     if (focus && qIdx >= 0) {
         cel.fillRect(62, 2, 14, 9, a);
         char q[3] = {'Q', (char)('1' + qIdx), 0};
-        txt(cel, q, 69, 7, C_PANEL, F0, MC);
+        txt(cel, q, 69, 7, C_PANEL, F0, D_MC);
     }
-    txt(cel, value, 74, 14, sel ? C_TXT : dimc(C_TXT, 88), F2, TR);
+    txt(cel, value, 74, 14, sel ? C_TXT : dimc(C_TXT, 88), F2, D_TR);
     // loading-bar meter
     cel.drawRect(3, 33, 72, 8, dimc(a, 45));
     if (enumN > 1 && enumN <= 13) {
@@ -436,9 +436,9 @@ static void graphWave(int h, uint32_t a) {
         py = y;
     }
     char b[24];
-    snprintf(b, sizeof(b), "O1 %s", EN_WAVE[p[P_O1WAVE]]); txt(gfx, b, 250, 6, a, F0, TL);
-    snprintf(b, sizeof(b), "O2 %s", EN_WAVE[p[P_O2WAVE]]); txt(gfx, b, 250, 16, dimc(a, 75), F0, TL);
-    snprintf(b, sizeof(b), "%+dst %+dc", p[P_O2SEMI], p[P_O2FINE]); txt(gfx, b, 250, 26, dimc(a, 60), F0, TL);
+    snprintf(b, sizeof(b), "O1 %s", EN_WAVE[p[P_O1WAVE]]); txt(gfx, b, 250, 6, a, F0, D_TL);
+    snprintf(b, sizeof(b), "O2 %s", EN_WAVE[p[P_O2WAVE]]); txt(gfx, b, 250, 16, dimc(a, 75), F0, D_TL);
+    snprintf(b, sizeof(b), "%+dst %+dc", p[P_O2SEMI], p[P_O2FINE]); txt(gfx, b, 250, 26, dimc(a, 60), F0, D_TL);
 }
 
 // rough analog-prototype magnitude response for the display
@@ -488,8 +488,8 @@ static void graphFilter(int h, uint32_t a) {
     if (ex != cx) { gfx.drawLine(cx, 8, ex, 8, C_AMBER); gfx.fillTriangle(ex, 8, ex + (ex > cx ? -5 : 5), 5, ex + (ex > cx ? -5 : 5), 11, C_AMBER); }
     char b[32]; char fv[12]; formatValue(PART_DEFS[P_CUTOFF], p[P_CUTOFF], fv);
     snprintf(b, sizeof(b), "%s  %s  RES %d%%", EN_FILT[type], fv, p[P_RESO] / 10);
-    txt(gfx, b, 6, h - 12, a, F0, TL);
-    txt(gfx, "DRAG: X=CUTOFF Y=RESO", 312, h - 12, dimc(a, 50), F0, TR);
+    txt(gfx, b, 6, h - 12, a, F0, D_TL);
+    txt(gfx, "DRAG: X=CUTOFF Y=RESO", 312, h - 12, dimc(a, 50), F0, D_TR);
 }
 
 // envelope geometry shared by drawing and touch editing
@@ -522,8 +522,8 @@ static void graphEnv(int h, uint32_t) {
         if (!active) c = dimc(c, 55);
         for (int i = 0; i < 4; i++) glowLine(px[i], py[i], px[i + 1], py[i + 1], c);
         for (int i = 1; i < 5; i++) gfx.fillRect(px[i] - 2, py[i] - 2, 5, 5, i == 4 ? c : C_TXT);
-        txt(gfx, names[e], x0, 2, c, F0, TL);
-        if (active) txt(gfx, "<POTS", x0 + 40, 2, C_AMBER, F0, TL);
+        txt(gfx, names[e], x0, 2, c, F0, D_TL);
+        if (active) txt(gfx, "<POTS", x0 + 40, 2, C_AMBER, F0, D_TL);
     }
     gfx.drawFastVLine(159, 4, h - 8, C_GRID);
 }
@@ -558,10 +558,10 @@ static void graphLfo(int h, uint32_t a, bool two) {
     if (sync) snprintf(rate, sizeof(rate), "%s", EN_SYNC[sync]);
     else formatValue(PART_DEFS[two ? P_L2RATE : P_L1RATE], two ? p[P_L2RATE] : p[P_L1RATE], rate);
     snprintf(b, sizeof(b), "> %s", EN_DEST[two ? p[P_L2DEST] : p[P_L1DEST]]);
-    txt(gfx, rate, 240, 6, a, F0, TL);
-    txt(gfx, b, 240, 17, dimc(a, 80), F0, TL);
+    txt(gfx, rate, 240, 6, a, F0, D_TL);
+    txt(gfx, b, 240, 17, dimc(a, 80), F0, D_TL);
     snprintf(b, sizeof(b), "AMT %d%%", depth / 10);
-    txt(gfx, b, 240, 28, dimc(a, 60), F0, TL);
+    txt(gfx, b, 240, 28, dimc(a, 60), F0, D_TL);
 }
 
 static void graphFx(int h, uint32_t a) {
@@ -576,8 +576,8 @@ static void graphFx(int h, uint32_t a) {
         uint32_t c = on[i] ? a : dimc(a, 35);
         if (on[i]) gfx.fillRect(x, y, 44, 26, dimc(a, 18));
         neonRect(gfx, x, y, 44, 26, c, on[i]);
-        txt(gfx, heads[i], x + 22, y + 6, dimc(c, 80), F0, MC);
-        txt(gfx, labels[i], x + 22, y + 17, on[i] ? C_TXT : dimc(C_TXT, 40), F0, MC);
+        txt(gfx, heads[i], x + 22, y + 6, dimc(c, 80), F0, D_MC);
+        txt(gfx, labels[i], x + 22, y + 17, on[i] ? C_TXT : dimc(C_TXT, 40), F0, D_MC);
         if (i < 5) { gfx.drawFastHLine(x + 45, y + 13, 6, dimc(a, 60)); gfx.drawPixel(x + 50, y + 12, a); gfx.drawPixel(x + 50, y + 14, a); }
     }
 }
@@ -593,7 +593,7 @@ static void graphVoices(int h, uint32_t a) {
         gfx.drawRect(x, 3, w - 3, h - 6, lv > 0.001f ? dimc(c, 70) : C_GRID);
         int bh = (int)(lv * (h - 18));
         if (bh > 0) gfx.fillRect(x + 2, h - 5 - bh, w - 7, bh, dimc(c, 60));
-        if (lv > 0.001f) { char nn[6]; noteName(t.voiceNote[v], nn); txt(gfx, nn, x + (w - 3) / 2, 8, C_TXT, F0, TC); }
+        if (lv > 0.001f) { char nn[6]; noteName(t.voiceNote[v], nn); txt(gfx, nn, x + (w - 3) / 2, 8, C_TXT, F0, D_TC); }
     }
     (void)a;
 }
@@ -602,12 +602,12 @@ static void graphArp(int h, uint32_t a) {
     const ww::Telemetry& t = ww::telem();
     uint8_t p = ww::curPart;
     bool on = ww::part[p].p[P_ARPON];
-    txt(gfx, on ? "ARP ON" : "ARP OFF", 8, 6, on ? a : C_DIM, F2, TL);
-    txt(gfx, t.latch[p] ? "LATCH" : "", 90, 8, C_AMBER, F0, TL);
+    txt(gfx, on ? "ARP ON" : "ARP OFF", 8, 6, on ? a : C_DIM, F2, D_TL);
+    txt(gfx, t.latch[p] ? "LATCH" : "", 90, 8, C_AMBER, F0, D_TL);
     char b[32];
     snprintf(b, sizeof(b), "HELD %d", t.heldCount[p]);
-    txt(gfx, b, 90, 20, C_DIM, F0, TL);
-    txt(gfx, "SHIFT+ARP = LATCH   KB: CHORD MEMORY FEEDS THE ARP", 8, h - 12, dimc(a, 55), F0, TL);
+    txt(gfx, b, 90, 20, C_DIM, F0, D_TL);
+    txt(gfx, "SHIFT+ARP = LATCH   KB: CHORD MEMORY FEEDS THE ARP", 8, h - 12, dimc(a, 55), F0, D_TL);
     for (int i = 0; i < 16; i++) {
         bool lit = t.arpActive[p] && ((t.ticks / 24) % 16) == (uint32_t)i;
         gfx.fillRect(160 + i * 9, 10, 7, 7, lit ? a : C_GRID);
@@ -643,8 +643,8 @@ static void homeName() {
     char b[40];
     const int16_t* pp = ww::part[p].p;
     snprintf(b, sizeof(b), "PART %c  #%02d  %s  %s", p ? 'B' : 'A', ww::part[p].slot + 1, EN_MODE[pp[P_MODE]], EN_FILT[pp[P_FTYPE]]);
-    txt(gfx, b, 316, 6, dimc(partCol(p), 90), F0, TR);
-    txt(gfx, "THE WEREWOLF // ZOMBI SS", 316, 18, C_GRID, F0, TR);
+    txt(gfx, b, 316, 6, dimc(partCol(p), 90), F0, D_TR);
+    txt(gfx, "THE WEREWOLF // ZOMBI SS", 316, 18, C_GRID, F0, D_TR);
     pushG(1, 19, 34);
 }
 
@@ -656,8 +656,8 @@ static void homePartBox(uint8_t p) {
     box.fillSprite(sel ? dimc(c, 12) : C_PANEL);
     box.drawRect(0, 0, 156, 42, sel ? c : dimc(c, 40));
     box.fillRect(2, 2, 14, 14, c);
-    txt(box, p ? "B" : "A", 9, 9, C_BG, F2, MC);
-    txt(box, ww::part[p].name, 20, 1, sel ? C_TXT : dimc(C_TXT, 70), F2, TL);
+    txt(box, p ? "B" : "A", 9, 9, C_BG, F2, D_MC);
+    txt(box, ww::part[p].name, 20, 1, sel ? C_TXT : dimc(C_TXT, 70), F2, D_TL);
     // voice fangs
     for (int v = 0; v < WW_VOICES && v < 16; v++) {
         float lv = (t.voicePart[v] == p) ? t.voiceLvl[v] : 0.0f;
@@ -669,14 +669,14 @@ static void homePartBox(uint8_t p) {
     auto badge = [&](const char* s, bool on, uint32_t col) {
         int w = (int)strlen(s) * 6 + 4;
         if (on) box.fillRect(bx, 22, w, 9, col); else box.drawRect(bx, 22, w, 9, C_GRID);
-        txt(box, s, bx + w / 2, 27, on ? C_BG : C_GRID, F0, MC);
+        txt(box, s, bx + w / 2, 27, on ? C_BG : C_GRID, F0, D_MC);
         bx += w + 2;
     };
     badge("ARP", ww::part[p].p[P_ARPON] != 0, C_RED);
     badge("LAT", t.latch[p], C_AMBER);
     badge("SEQ", t.seqOn[p], C_GREEN);
     char o[8]; snprintf(o, sizeof(o), "OCT%+d", (int)ww::octShift[p]);
-    txt(box, o, 152, 33, ww::octShift[p] ? C_AMBER : C_GRID, F0, TR);
+    txt(box, o, 152, 33, ww::octShift[p] ? C_AMBER : C_GRID, F0, D_TR);
     box.pushSprite(x, y);
 }
 
@@ -711,8 +711,8 @@ static void homeScope() {
     int rx = 224;
     char b[12];
     snprintf(b, sizeof(b), "%d", (int)(t.bpm + 0.5f));
-    txt(gfx, b, rx, 0, C_TXT, F4, TL);
-    txt(gfx, "BPM", rx + 2, 27, C_DIM, F0, TL);
+    txt(gfx, b, rx, 0, C_TXT, F4, D_TL);
+    txt(gfx, "BPM", rx + 2, 27, C_DIM, F0, D_TL);
     for (int i = 0; i < 4; i++) {
         bool on = t.playing && (t.beats & 3) == (uint32_t)i;
         gfx.fillRect(rx + 2 + i * 10, 40, 8, 8, on ? (i == 0 ? C_PINK : C_CYAN) : C_GRID);
@@ -751,7 +751,7 @@ static void drawHome(bool full) {
     if (full) {
         lcd.fillRect(0, 18, 320, 196, C_BG);
         homeName();
-        txt(lcd, "MACROS Q1-Q4  (HOLD A CELL TO ASSIGN)", 4, 157, C_GRID, F0, TL);
+        txt(lcd, "MACROS Q1-Q4  (HOLD A CELL TO ASSIGN)", 4, 157, C_GRID, F0, D_TL);
         homeMacros();
     }
     homePartBox(0);
@@ -774,12 +774,12 @@ static void drawSeqStep(int i) {
         int vh = s.vel * 26 / 127;
         stp.fillRect(1, 29 - vh, 37, vh, dimc(a, 25 + (s.flags & SF_ACCENT ? 25 : 0)));
         char nn[6]; noteName(s.note, nn);
-        txt(stp, nn, 19, 9, C_TXT, F0, MC);
+        txt(stp, nn, 19, 9, C_TXT, F0, D_MC);
         int gw = (s.gate >= STEP_TIE ? 35 : s.gate * 35 / 100);
         stp.fillRect(2, 24, gw, 2, s.gate >= STEP_TIE ? C_CYAN : C_TXT);
-        if (s.flags & SF_ACCENT) txt(stp, "A", 3, 2, C_AMBER, F0, TL);
-        if (s.flags & SF_SLIDE)  txt(stp, "S", 35, 2, C_CYAN, F0, TR);
-        if (s.prob < 100) { char pr[6]; snprintf(pr, sizeof(pr), "%d", s.prob); txt(stp, pr, 19, 16, C_DIM, F0, MC); }
+        if (s.flags & SF_ACCENT) txt(stp, "A", 3, 2, C_AMBER, F0, D_TL);
+        if (s.flags & SF_SLIDE)  txt(stp, "S", 35, 2, C_CYAN, F0, D_TR);
+        if (s.prob < 100) { char pr[6]; snprintf(pr, sizeof(pr), "%d", s.prob); txt(stp, pr, 19, 16, C_DIM, F0, D_MC); }
     } else if (inLen) {
         stp.drawFastHLine(14, 15, 11, C_GRID);
     }
@@ -822,7 +822,7 @@ static void drawSeqButtons() {
         if (i == 6) snprintf(lb, sizeof(lb), "LEN%d", pt.len);
         else if (i == 7) snprintf(lb, sizeof(lb), "%s", EN_DIV[pt.div < WW_NUM_DIVS ? pt.div : 9]);
         else snprintf(lb, sizeof(lb), "%s", SEQ_BTN[i]);
-        txt(lcd, lb, x + 19, y + 15, on ? C_BG : C_TXT, F0, MC);
+        txt(lcd, lb, x + 19, y + 15, on ? C_BG : C_TXT, F0, D_MC);
     }
     for (int i = 0; i < 8; i++) {
         int x = 1 + i * 40, y = 180;
@@ -833,7 +833,7 @@ static void drawSeqButtons() {
         else snprintf(lb, sizeof(lb), "%s", SEQ_BTN2[i]);
         bool btn = SEQ_BTN2[i][0] != 0;
         if (btn) lcd.drawRect(x, y, 38, 30, dimc(C_RED, 45));
-        txt(lcd, lb, x + 19, y + 15, btn ? C_DIM : C_TXT, F0, MC);
+        txt(lcd, lb, x + 19, y + 15, btn ? C_DIM : C_TXT, F0, D_MC);
     }
 }
 static uint8_t seqDrawnStep[2] = {255, 255};
@@ -880,18 +880,18 @@ static void drawXY(bool full) {
     if (full) {
         lcd.fillRect(0, 33, 320, 181, C_BG);
         int bx = 230;
-        txt(lcd, "X >", bx, 40, dimc(a, 70), F0, TL);
-        txt(lcd, PART_DEFS[xyX].name, bx, 52, C_TXT, F0, TL);
-        txt(lcd, "Y >", bx, 76, dimc(a, 70), F0, TL);
-        txt(lcd, PART_DEFS[xyY].name, bx, 88, C_TXT, F0, TL);
+        txt(lcd, "X >", bx, 40, dimc(a, 70), F0, D_TL);
+        txt(lcd, PART_DEFS[xyX].name, bx, 52, C_TXT, F0, D_TL);
+        txt(lcd, "Y >", bx, 76, dimc(a, 70), F0, D_TL);
+        txt(lcd, PART_DEFS[xyY].name, bx, 88, C_TXT, F0, D_TL);
         lcd.drawRect(bx - 2, 36, 90, 30, dimc(a, 40));
         lcd.drawRect(bx - 2, 72, 90, 30, dimc(a, 40));
         lcd.fillRect(bx - 2, 112, 90, 28, xySpring ? a : C_PANEL);
         lcd.drawRect(bx - 2, 112, 90, 28, a);
-        txt(lcd, xySpring ? "SPRING ON" : "SPRING OFF", bx + 43, 126, xySpring ? C_BG : C_TXT, F0, MC);
-        txt(lcd, "TAP X/Y TO", bx, 150, C_GRID, F0, TL);
-        txt(lcd, "ASSIGN. Q1/Q2", bx, 160, C_GRID, F0, TL);
-        txt(lcd, "MOVE THE DOT.", bx, 170, C_GRID, F0, TL);
+        txt(lcd, xySpring ? "SPRING ON" : "SPRING OFF", bx + 43, 126, xySpring ? C_BG : C_TXT, F0, D_MC);
+        txt(lcd, "TAP X/Y TO", bx, 150, C_GRID, F0, D_TL);
+        txt(lcd, "ASSIGN. Q1/Q2", bx, 160, C_GRID, F0, D_TL);
+        txt(lcd, "MOVE THE DOT.", bx, 170, C_GRID, F0, D_TL);
     }
     // pad: drawn into a PSRAM sprite when available (no flicker), else straight to the LCD
     drawXYPad(X0, Y0, W, H, a);
@@ -899,8 +899,8 @@ static void drawXY(bool full) {
     const ParamDef& dy = PART_DEFS[xyY];
     int16_t vx = ww::getParam(SC_CUR, xyX), vy = ww::getParam(SC_CUR, xyY);
     char v1[12], v2[12]; formatValue(dx, vx, v1); formatValue(dy, vy, v2);
-    lcd.fillRect(230, 62, 86, 9, C_BG); txt(lcd, v1, 314, 62, a, F0, TR);
-    lcd.fillRect(230, 98, 86, 9, C_BG); txt(lcd, v2, 314, 98, a, F0, TR);
+    lcd.fillRect(230, 62, 86, 9, C_BG); txt(lcd, v1, 314, 62, a, F0, D_TR);
+    lcd.fillRect(230, 98, 86, 9, C_BG); txt(lcd, v2, 314, 98, a, F0, D_TR);
 }
 
 // ------------------------------------------------------------------ KEYS page
@@ -924,7 +924,7 @@ static void drawKey(int i) {
     lcd.fillRect(x, y, 76, 42, on ? c : (root ? dimc(c, 22) : C_PANEL));
     lcd.drawRect(x, y, 76, 42, on ? C_TXT : dimc(C_PURPLE, root ? 90 : 45));
     char nn[6]; noteName(n, nn);
-    txt(lcd, nn, x + 38, y + 21, on ? C_BG : C_TXT, F2, MC);
+    txt(lcd, nn, x + 38, y + 21, on ? C_BG : C_TXT, F2, D_MC);
 }
 static void drawKeys(bool full) {
     if (full) {
@@ -932,13 +932,13 @@ static void drawKeys(bool full) {
         char b[40];
         snprintf(b, sizeof(b), "%s %s  OCT %+d", EN_ROOT[ww::gp[G_ROOT]], EN_SCALE[ww::gp[G_SCALE]], keysOct);
         lcd.fillRect(120, 19, 200, 13, C_BG);
-        txt(lcd, b, 110, 21, C_PURPLE, F0, TL);
+        txt(lcd, b, 110, 21, C_PURPLE, F0, D_TL);
         const char* lb[3] = {"OCT-", "OCT+", "HOLD"};
         for (int i = 0; i < 3; i++) {
             int x = 222 + i * 33;
             bool on = i == 2 && keysHold;
             if (on) lcd.fillRect(x, 19, 31, 12, C_PURPLE); else lcd.drawRect(x, 19, 31, 12, dimc(C_PURPLE, 60));
-            txt(lcd, lb[i], x + 15, 25, on ? C_BG : C_TXT, F0, MC);
+            txt(lcd, lb[i], x + 15, 25, on ? C_BG : C_TXT, F0, D_MC);
         }
     }
     for (int i = 0; i < 16; i++) drawKey(i);
@@ -957,9 +957,9 @@ static void drawPatchList() {
         if (sel) lcd.drawRect(1, y, 222, 20, c);
         char b[24];
         snprintf(b, sizeof(b), "%02d", slot + 1);
-        txt(lcd, b, 6, y + 10, sel ? c : C_DIM, F0, ML);
+        txt(lcd, b, 6, y + 10, sel ? c : C_DIM, F0, D_ML);
         const char* nm = store::names[slot][0] ? store::names[slot] : "- empty -";
-        txt(lcd, nm, 26, y + 2, store::names[slot][0] ? C_TXT : C_GRID, F2, TL);
+        txt(lcd, nm, 26, y + 2, store::names[slot][0] ? C_TXT : C_GRID, F2, D_TL);
     }
     // scrollbar
     lcd.fillRect(226, 34, 4, 176, C_GRID);
@@ -974,13 +974,13 @@ static void drawPatch(bool full) {
             bool on = patchTarget == i;
             uint32_t c = partCol(i);
             if (on) lcd.fillRect(x, 19, 26, 12, c); else lcd.drawRect(x, 19, 26, 12, dimc(c, 50));
-            txt(lcd, i ? "B" : "A", x + 13, 25, on ? C_BG : c, F0, MC);
+            txt(lcd, i ? "B" : "A", x + 13, 25, on ? C_BG : c, F0, D_MC);
         }
-        txt(lcd, "LOAD INTO", 258, 22, C_DIM, F0, TR);
+        txt(lcd, "LOAD INTO", 258, 22, C_DIM, F0, D_TR);
         for (int i = 0; i < 6; i++) {
             int y = 34 + i * 30;
             lcd.drawRect(234, y, 84, 26, dimc(C_PINK, 55));
-            txt(lcd, PATCH_BTN[i], 276, y + 13, C_TXT, F0, MC);
+            txt(lcd, PATCH_BTN[i], 276, y + 13, C_TXT, F0, D_MC);
         }
     }
     drawPatchList();
@@ -996,15 +996,15 @@ static void drawName(bool full) {
                 int x = 1 + c * 32, y = 70 + r * 30;
                 lcd.drawRect(x, y, 30, 28, dimc(C_PINK, 50));
                 char k[2] = {KB_ROWS[r][c], 0};
-                txt(lcd, k[0] == ' ' ? "SP" : k[0] == '<' ? "DEL" : k, x + 15, y + 14, C_TXT, F0, MC);
+                txt(lcd, k[0] == ' ' ? "SP" : k[0] == '<' ? "DEL" : k, x + 15, y + 14, C_TXT, F0, D_MC);
             }
-        lcd.drawRect(220, 36, 46, 28, C_DIM); txt(lcd, "CANCEL", 243, 50, C_DIM, F0, MC);
-        lcd.fillRect(270, 36, 48, 28, C_PINK); txt(lcd, "OK", 294, 50, C_BG, F2, MC);
+        lcd.drawRect(220, 36, 46, 28, C_DIM); txt(lcd, "CANCEL", 243, 50, C_DIM, F0, D_MC);
+        lcd.fillRect(270, 36, 48, 28, C_PINK); txt(lcd, "OK", 294, 50, C_BG, F2, D_MC);
     }
     lcd.fillRect(1, 36, 216, 28, C_PANEL);
     lcd.drawRect(1, 36, 216, 28, C_PINK);
     char b[16]; snprintf(b, sizeof(b), "%s_", nameBuf);
-    txt(lcd, b, 8, 42, C_TXT, F2, TL);
+    txt(lcd, b, 8, 42, C_TXT, F2, D_TL);
 }
 
 // ------------------------------------------------------------------ PICK (assign param)
@@ -1023,7 +1023,7 @@ static void drawPick(bool full) {
         lcd.fillRect(1, y, 316, 20, i == listCur ? dimc(C_PINK, 25) : C_BG);
         if (i >= pickN) continue;
         if (i == listCur) lcd.drawRect(1, y, 316, 20, C_PINK);
-        txt(lcd, PART_DEFS[pickList[i]].name, 8, y + 2, C_TXT, F2, TL);
+        txt(lcd, PART_DEFS[pickList[i]].name, 8, y + 2, C_TXT, F2, D_TL);
     }
 }
 
@@ -1033,7 +1033,7 @@ static void drawSysActions() {
     for (int i = 0; i < 4; i++) {
         int x = 1 + i * 80, y = 174;
         lcd.drawRect(x, y, 78, 38, i == 2 ? dimc(C_RED, 70) : dimc(C_GREEN, 60));
-        txt(lcd, SYS_BTN[i], x + 39, y + 19, i == 2 ? C_RED : C_TXT, F0, MC);
+        txt(lcd, SYS_BTN[i], x + 39, y + 19, i == 2 ? C_RED : C_TXT, F0, D_MC);
     }
 }
 
@@ -1796,7 +1796,7 @@ void splashSkull() {
     lcd.drawBitmap(6, 6, WW_KANA_WEREWOLF, WW_KANA_WEREWOLF_W, WW_KANA_WEREWOLF_H, C_PINK);
     lcd.fillRect(250, 220, 66, 16, C_BG);
     lcd.drawRect(250, 220, 66, 16, C_CYAN);
-    txt(lcd, "ZOMBI SS", 283, 228, C_CYAN, F0, MC);
+    txt(lcd, "ZOMBI SS", 283, 228, C_CYAN, F0, D_MC);
     delay(1100);
 }
 
@@ -1805,10 +1805,10 @@ void bootCardBegin() {
     lcd.fillScreen(C_BG);
     for (int y = 0; y < 240; y += 2) lcd.drawFastHLine(0, y, 320, 0x0A0612u);     // CRT scanlines
     neonRect(lcd, 6, 6, 308, 228, C_PINK, true);
-    txt(lcd, "> ZOMBI SS // WEREWOLF OS v1.0", 14, 13, C_PINK, F0, TL);
+    txt(lcd, "> ZOMBI SS // WEREWOLF OS v1.0", 14, 13, C_PINK, F0, D_TL);
     lcd.drawBitmap(306 - WW_KANA_ZOMBISS_W, 11, WW_KANA_ZOMBISS, WW_KANA_ZOMBISS_W, WW_KANA_ZOMBISS_H, C_DIM);
-    txt(lcd, "THE", 20, 30, C_CYAN, F2, TL);
-    txt(lcd, "YOU HUNT THE NIGHT. IT HUNTS YOU.", 306, 34, C_RED, F0, TR);
+    txt(lcd, "THE", 20, 30, C_CYAN, F2, D_TL);
+    txt(lcd, "YOU HUNT THE NIGHT. IT HUNTS YOU.", 306, 34, C_RED, F0, D_TR);
     // wordmark (4-bit indexed, 0 = transparent)
     int wx = (320 - WW_WORD_W) / 2, wy = 48;
     uint32_t wpal[16];
@@ -1823,10 +1823,10 @@ void bootCardBegin() {
         rowS.pushSprite(0, wy + y);
     }
     lcd.drawBitmap(wx + 2, wy + WW_WORD_H + 6, WW_KANA_WEREWOLF, WW_KANA_WEREWOLF_W, WW_KANA_WEREWOLF_H, C_CYAN);
-    txt(lcd, "POLYPHONIC PERFORMANCE SYNTH", 302, wy + WW_WORD_H + 10, C_DIM, F0, TR);
+    txt(lcd, "POLYPHONIC PERFORMANCE SYNTH", 302, wy + WW_WORD_H + 10, C_DIM, F0, D_TR);
     bootLine = 0;
     lcd.drawRect(14, 214, 230, 12, C_CYAN);
-    txt(lcd, "SUMMONING...", 250, 216, C_CYAN, F0, TL);
+    txt(lcd, "SUMMONING...", 250, 216, C_CYAN, F0, D_TL);
 }
 
 void bootStep(const char* label, const char* result, bool ok, int pct) {
@@ -1837,8 +1837,8 @@ void bootStep(const char* label, const char* result, bool ok, int pct) {
         int len = (int)strlen(b);
         for (int i = len; i < 30; i++) b[i] = '.';
         b[30] = 0;
-        txt(lcd, b, 14, y, C_DIM, F0, TL);
-        txt(lcd, result, 200, y, ok ? C_GREEN : C_RED, F0, TL);
+        txt(lcd, b, 14, y, C_DIM, F0, D_TL);
+        txt(lcd, result, 200, y, ok ? C_GREEN : C_RED, F0, D_TL);
         bootLine++;
     }
     if (pct > 100) pct = 100;
@@ -1848,16 +1848,16 @@ void bootStep(const char* label, const char* result, bool ok, int pct) {
 
 void bootCardEnd() {
     bootStep("MOON PHASE", "FULL", true, 100);
-    for (int i = 0; i < 3; i++) { txt(lcd, "> WELCOME TO THE PACK_", 14, 199, i & 1 ? C_BG : C_PINK, F0, TL); delay(180); }
-    txt(lcd, "> WELCOME TO THE PACK_", 14, 199, C_PINK, F0, TL);
+    for (int i = 0; i < 3; i++) { txt(lcd, "> WELCOME TO THE PACK_", 14, 199, i & 1 ? C_BG : C_PINK, F0, D_TL); delay(180); }
+    txt(lcd, "> WELCOME TO THE PACK_", 14, 199, C_PINK, F0, D_TL);
     delay(350);
 }
 
 void calibrateTouch(bool force) {
     if (store::touchCalValid && !force) return;
     lcd.fillScreen(C_BG);
-    txt(lcd, "> TOUCH CALIBRATION", 160, 100, C_PINK, F2, MC);
-    txt(lcd, "TAP EACH ARROW TIP (A STYLUS HELPS)", 160, 124, C_DIM, F0, MC);
+    txt(lcd, "> TOUCH CALIBRATION", 160, 100, C_PINK, F2, D_MC);
+    txt(lcd, "TAP EACH ARROW TIP (A STYLUS HELPS)", 160, 124, C_DIM, F0, D_MC);
     lcd.calibrateTouch(store::touchCal, C_PINK, C_BG, 15);
     store::touchCalValid = true;
     store::saveSettings();

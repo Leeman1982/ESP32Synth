@@ -17,8 +17,8 @@
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
-#if __has_include(<BLE2902.h>)
-  #include <BLE2902.h>
+#if defined(CONFIG_BLUEDROID_ENABLED) && __has_include(<BLE2902.h>)
+  #include <BLE2902.h>          // Bluedroid needs the CCCD added by hand; NimBLE (S3 default in core 3.3) adds it itself
   #define WW_HAS_2902 1
 #endif
 
@@ -56,8 +56,7 @@ class SrvCB : public BLEServerCallbacks {
     void onConnect(BLEServer*) { isConn = true; ui::bleConnected = true; }
     void onDisconnect(BLEServer*) {
         isConn = false; ui::bleConnected = false;
-        delay(50);
-        BLEDevice::startAdvertising();
+        BLEDevice::startAdvertising();          // let the app (or a BLE-MIDI host) reconnect
     }
 };
 
@@ -211,7 +210,7 @@ void task(void*) {
         ww::forEachDirty(ww::DIRTY_BLE, markPending, nullptr);
         if (!isConn) {
             memset(pendP, 0, sizeof(pendP)); memset(pendG, 0, sizeof(pendG));
-            dumpCursor = -1; namesCursor = -1; patCursor[0] = patCursor[1] = -1;
+            dumpCursor = -1; namesCursor = -1; patCursor[0] = -1; patCursor[1] = -1;
             lastSlot[0] = lastSlot[1] = -2;
             continue;
         }
@@ -224,7 +223,7 @@ void task(void*) {
             ww::forEachDirty(ww::DIRTY_BLE, markPending, nullptr);
             lastSlot[0] = lastSlot[1] = -2;          // force patch info
             namesCursor = 0;
-            patCursor[0] = patCursor[1] = 0;
+            patCursor[0] = 0; patCursor[1] = 0;
         }
         for (uint8_t pi = 0; pi < 2 && budget > 0; pi++) {
             if (lastSlot[pi] != ww::part[pi].slot || lastEdited[pi] != ww::part[pi].edited ||
@@ -235,7 +234,8 @@ void task(void*) {
             uint8_t pkt[14]; pkt[0] = 0x84; pkt[1] = (uint8_t)namesCursor;
             memset(pkt + 2, 0, 12); strncpy((char*)pkt + 2, store::names[namesCursor], 12);
             send(pkt, 14); budget--;
-            if (++namesCursor >= WW_PATCH_SLOTS) namesCursor = -1;
+            int16_t nc = (int16_t)(namesCursor + 1);
+            namesCursor = (nc >= WW_PATCH_SLOTS) ? (int16_t)-1 : nc;
         }
         for (uint8_t pi = 0; pi < 2; pi++) {
             while (budget > 0 && patCursor[pi] >= 0) {
@@ -250,7 +250,8 @@ void task(void*) {
                     send(pkt, 8);
                 }
                 budget--;
-                if (++patCursor[pi] > WW_SEQ_STEPS) patCursor[pi] = -1;
+                int16_t pc = (int16_t)(patCursor[pi] + 1);
+                patCursor[pi] = (pc > WW_SEQ_STEPS) ? (int16_t)-1 : pc;
             }
         }
         if ((tick % 5) == 0 && budget > 0) sendStatus();
